@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ведьмак 3: Дикая Охота — Гильдия Ведьмаков</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-accent="gold">
+  <!-- Ambient ember/frost canvas -->
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+  <!-- Navigation Header -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="На главную">
+        <span class="brand-medallion" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="36" height="36" fill="none">
+            <path d="M32 6L18 16L10 10L14 28L6 36L20 44L32 58L44 44L58 36L50 28L54 10L46 16L32 6Z" stroke="currentColor" stroke-width="2.5" fill="rgba(201,162,82,0.12)" />
+            <path d="M22 27L28 31L22 34L22 27ZM42 27L36 31L42 34L42 27Z" fill="currentColor" />
+            <path d="M26 42L32 48L38 42" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">ВЕДЬМАК III</span>
+          <span class="brand-sub">Дикая Охота</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Основная навигация">
+        <a href="#wild-hunt" class="nav-link">Дикая Охота</a>
+        <a href="#contracts" class="nav-link">Доска заказов</a>
+        <a href="#bestiary" class="nav-link">Бестиарий</a>
+        <a href="#schools" class="nav-link">Школы</a>
+      </nav>
+
+      <div class="header-right-cluster">
+        <div class="db-sync-pill offline" id="db-sync-pill" title="Состояние подключения к базе данных SQLite">
+          <span class="sync-dot"></span>
+          <span class="sync-label" id="db-sync-label">Проверка БД...</span>
+        </div>
+        <div class="header-actions" id="header-auth-controls">
+          <!-- Rendered dynamically by app.js -->
+        </div>
+      </div>
+
+      <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Открыть меню" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-nav" id="mobile-nav" hidden>
+      <a href="#wild-hunt" class="mobile-nav-link">Дикая Охота</a>
+      <a href="#contracts" class="mobile-nav-link">Доска заказов</a>
+      <a href="#bestiary" class="mobile-nav-link">Бестиарий</a>
+      <a href="#schools" class="mobile-nav-link">Школы</a>
+      <div class="mobile-auth-slot" id="mobile-auth-controls"></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-backdrop">
+        <img
+          src="assets/hero-witcher.jpg"
+          alt="Ведьмак на горном хребте"
+          class="hero-image"
+          onerror="this.style.display='none'"
+        />
+        <div class="hero-vignette"></div>
+      </div>
+
+      <div class="container hero-content">
+        <div class="hero-badge">
+          <span class="rune-dot"></span>
+          Хроники Северных Королевств • 1272 год
+        </div>
+        <h1 class="hero-title">
+          Меч Предназначения<br />
+          <span>имеет два острия</span>
+        </h1>
+        <p class="hero-lead">
+          Войдите в гильдию ведьмаков, отслеживайте следы Дикой Охоты, берите опасные
+          контракты от Велена до Скеллиге и ведите личный бестиарий охотника на чудовищ.
+        </p>
+
+        <div class="hero-cta-row">
+          <button class="btn btn-primary btn-lg" id="hero-primary-btn">
+            Принять посвящение
+          </button>
+          <a href="#contracts" class="btn btn-outline btn-lg">
+            Смотреть заказы
+          </a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-pill">
+            <strong id="stat-contracts-count">6</strong>
+            <span>Активных контрактов</span>
+          </div>
+          <div class="stat-pill">
+            <strong id="stat-bestiary-count">6</strong>
+            <span>Тварей в бестиарии</span>
+          </div>
+          <div class="stat-pill">
+            <strong>5</strong>
+            <span>Ведьмачьих школ</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Authenticated Witcher Cabinet (Visible when logged in) -->
+    <section class="cabinet-section" id="witcher-cabinet" hidden>
+      <div class="container">
+        <div class="cabinet-card">
+          <div class="cabinet-header">
+            <div class="cabinet-identity">
+              <div class="cabinet-avatar" id="cabinet-school-icon" aria-hidden="true"></div>
+              <div>
+                <div class="cabinet-kicker">Личный путь ведьмака</div>
+                <h2 class="cabinet-name" id="cabinet-username">Геральт из Ривии</h2>
+                <div class="cabinet-meta">
+                  <span class="meta-tag" id="cabinet-school-name">Школа Волка</span>
+                  <span class="meta-tag" id="cabinet-rank">Гроссмейстер</span>
+                  <span class="meta-tag meta-gold"><span id="cabinet-crowns">0</span> крон</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="cabinet-header-actions">
+              <div class="accent-switcher" title="Цвет медальона">
+                <span class="accent-label">Знак:</span>
+                <button class="accent-dot active" data-set-accent="gold" title="Медальон Волка (Золото)" aria-label="Золотой акцент"></button>
+                <button class="accent-dot" data-set-accent="frost" title="Аард / Дикая Охота (Иней)" aria-label="Морозный акцент"></button>
+                <button class="accent-dot" data-set-accent="igni" title="Игни (Пламя)" aria-label="Огненный акцент"></button>
+                <button class="accent-dot" data-set-accent="axii" title="Аксий (Изумруд)" aria-label="Изумрудный акцент"></button>
+              </div>
+              <button class="btn btn-outline btn-sm" id="sync-now-btn" title="Принудительно синхронизировать данные с SQLite">
+                ↻ Синхронизировать
+              </button>
+              <button class="btn btn-outline btn-sm" id="edit-profile-btn">Настройки профиля</button>
+              <button class="btn btn-danger btn-sm" id="logout-btn">Выйти</button>
+            </div>
+          </div>
+
+          <!-- Progress bar -->
+          <div class="xp-bar-wrap">
+            <div class="xp-bar-labels">
+              <span>Уровень мастерства <strong id="cabinet-level">1</strong></span>
+              <span id="cabinet-sync-meta" class="cabinet-sync-meta">Синхронизация с БД: ожидание</span>
+              <span id="cabinet-xp-text">0 / 500 опыта</span>
+            </div>
+            <div class="xp-track">
+              <div class="xp-fill" id="cabinet-xp-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Cabinet Tabs -->
+          <div class="cabinet-tabs" role="tablist">
+            <button class="tab-btn active" data-cabinet-tab="active-contracts">
+              Мои заказы (<span id="tab-active-count">0</span>)
+            </button>
+            <button class="tab-btn" data-cabinet-tab="saved-bestiary">
+              Избранный бестиарий (<span id="tab-saved-count">0</span>)
+            </button>
+            <button class="tab-btn" data-cabinet-tab="completed-history">
+              Летопись побед (<span id="tab-completed-count">0</span>)
+            </button>
+          </div>
+
+          <div class="cabinet-panel" id="cabinet-tab-content">
+            <!-- Filled dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Wild Hunt Lore Section -->
+    <section class="section wild-hunt-section" id="wild-hunt">
+      <div class="container">
+        <div class="split-feature">
+          <div class="split-media">
+            <img
+              src="assets/wild-hunt.jpg"
+              alt="Всадники Дикой Охоты"
+              class="feature-img"
+              onerror="this.parentElement.classList.add('media-fallback')"
+            />
+            <div class="media-caption">«Когда небо расколется морозом — придут всадники Aen Elle»</div>
+          </div>
+
+          <div class="split-body">
+            <div class="section-kicker">Угроза Белого Хлада</div>
+            <h2 class="section-title">Дикая Охота: Всадники Мрака</h2>
+            <p class="section-desc">
+              Призрачная кавалерия короля Эредина Брэкка Гласа несёт с собой Нагльфар — корабль из ногтей мертвецов — и смертоносный мороз другого мира. Их цель — Цирилла, Дитя Старшей Крови.
+            </p>
+
+            <div class="generals-grid">
+              <article class="general-card">
+                <div class="general-role">Король Охоты</div>
+                <h3>Эредин</h3>
+                <p>Безжалостный полководец эльфов Aen Elle. Мастер парного фехтования и ледяной магии.</p>
+              </article>
+              <article class="general-card">
+                <div class="general-role">Генерал Охоты</div>
+                <h3>Имлерих</h3>
+                <p>Гигант в тяжёлой броне, сокрушающий врагов боевой палицей и телепортациями.</p>
+              </article>
+              <article class="general-card">
+                <div class="general-role">Навигатор</div>
+                <h3>Карантир</h3>
+                <p>Могущественный чародей Золотого Дитя, открывающий врата между мирами и призывающий элементалей льда.</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Witcher Contracts Notice Board -->
+    <section class="section contracts-section" id="contracts">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Доска объявлений</div>
+            <h2 class="section-title">Ведьмачьи заказы</h2>
+          </div>
+          <div class="filter-pills" id="contract-filters">
+            <button class="filter-pill active" data-region="all">Все земли</button>
+            <button class="filter-pill" data-region="Велен">Велен</button>
+            <button class="filter-pill" data-region="Новиград">Новиград</button>
+            <button class="filter-pill" data-region="Скеллиге">Скеллиге</button>
+            <button class="filter-pill" data-region="Каэр Морхен">Каэр Морхен</button>
+          </div>
+        </div>
+
+        <div class="contracts-grid" id="contracts-grid">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Bestiary Section -->
+    <section class="section bestiary-section" id="bestiary">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Записи Весемира</div>
+            <h2 class="section-title">Бестиарий Континента</h2>
+          </div>
+          <div class="filter-pills" id="bestiary-filters">
+            <button class="filter-pill active" data-category="all">Все твари</button>
+            <button class="filter-pill" data-category="Реликты">Реликты</button>
+            <button class="filter-pill" data-category="Проклятые">Проклятые</button>
+            <button class="filter-pill" data-category="Гибриды">Гибриды</button>
+            <button class="filter-pill" data-category="Дикая Охота">Дикая Охота</button>
+          </div>
+        </div>
+
+        <div class="bestiary-showcase">
+          <div class="bestiary-spotlight">
+            <img
+              src="assets/bestiary-leshen.jpg"
+              alt="Леший в туманном лесу"
+              class="spotlight-img"
+              onerror="this.style.display='none'"
+            />
+            <div class="spotlight-overlay">
+              <span class="spotlight-tag">Рекомендуемое досье</span>
+              <h3>Древний Леший</h3>
+              <p>«Там, куда он ступает, даже волки умолкают. Берите масло от реликтов и знак Игни.»</p>
+            </div>
+          </div>
+
+          <div class="bestiary-grid" id="bestiary-grid">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Witcher Schools Section -->
+    <section class="section schools-section" id="schools">
+      <div class="container">
+        <div class="section-head centered">
+          <div class="section-kicker">Братство медальонов</div>
+          <h2 class="section-title">Школы Ведьмаков</h2>
+          <p class="section-desc">
+            Выберите свою школу при регистрации — она определит ваш медальон, титул и стиль боя в личном кабинете.
+          </p>
+        </div>
+
+        <div class="schools-grid" id="schools-grid">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-brand">ВЕДЬМАК III: ДИКАЯ ОХОТА • ПОРТАЛ ГИЛЬДИИ</div>
+        <p class="footer-note">
+          Фан-портал с локальной регистрацией, авторизацией и системой ведьмачьих контрактов.
+          Данные учётных записей сохраняются в вашем браузере.
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="#top">Наверх</a>
+        <a href="#contracts">Заказы</a>
+        <a href="#bestiary">Бестиарий</a>
+        <button class="link-btn" id="footer-auth-link">Вход / Регистрация</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Auth Modal (Login & Registration) -->
+  <div class="modal-backdrop" id="auth-modal" hidden role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-dialog auth-dialog">
+      <button class="modal-close" id="close-auth-modal" aria-label="Закрыть окно">&times;</button>
+
+      <div class="auth-header">
+        <div class="auth-emblem" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="42" height="42" fill="none">
+            <path d="M32 6L18 16L10 10L14 28L6 36L20 44L32 58L44 44L58 36L50 28L54 10L46 16L32 6Z" stroke="currentColor" stroke-width="2.5" fill="rgba(201,162,82,0.14)" />
+            <path d="M22 27L28 31L22 34L22 27ZM42 27L36 31L42 34L42 27Z" fill="currentColor" />
+          </svg>
+        </div>
+        <h2 id="auth-modal-title">Врата Каэр Морхена</h2>
+        <p class="auth-subtitle" id="auth-subtitle">Войдите в свою учётную запись или пройдите Испытание Травами</p>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab active" data-auth-mode="login" type="button">Вход</button>
+        <button class="auth-tab" data-auth-mode="register" type="button">Регистрация</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form" novalidate>
+        <div class="form-alert" id="login-error" hidden></div>
+
+        <div class="form-group">
+          <label for="login-identifier">Имя ведьмака или Email</label>
+          <input
+            type="text"
+            id="login-identifier"
+            name="identifier"
+            placeholder="Например: geralt или geralt@kaermorhen.net"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="login-password">Тайный пароль</label>
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="login-password"
+              name="password"
+              placeholder="Введите пароль"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" class="toggle-password" data-target="login-password" aria-label="Показать пароль">
+              👁
+            </button>
+          </div>
+        </div>
+
+        <div class="form-row-between">
+          <label class="checkbox-label">
+            <input type="checkbox" id="login-remember" checked />
+            <span>Запомнить меня в гильдии</span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Войти в Гильдию</button>
+
+        <div class="demo-box">
+          <div class="demo-info">
+            <strong>Демо-аккаунт:</strong> логин <code>geralt</code>, пароль <code>witcher3</code>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="demo-login-btn">
+            Быстрый вход за Геральта
+          </button>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="auth-form" hidden novalidate>
+        <div class="form-alert" id="register-error" hidden></div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="reg-username">Имя ведьмака (логин)</label>
+            <input
+              type="text"
+              id="reg-username"
+              name="username"
+              placeholder="Например: Цирилла"
+              autocomplete="username"
+              required
+            />
+            <small class="field-hint">От 3 до 24 символов</small>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-email">Воронья почта (Email)</label>
+            <input
+              type="email"
+              id="reg-email"
+              name="email"
+              placeholder="ciri@cintra.org"
+              autocomplete="email"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Выберите Школу Ведьмака</label>
+          <div class="school-picker" id="reg-school-picker">
+            <!-- Rendered by JS -->
+          </div>
+          <input type="hidden" id="reg-school" value="wolf" />
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="reg-password">Пароль</label>
+            <div class="password-wrap">
+              <input
+                type="password"
+                id="reg-password"
+                name="password"
+                placeholder="Минимум 6 символов"
+                autocomplete="new-password"
+                required
+              />
+              <button type="button" class="toggle-password" data-target="reg-password" aria-label="Показать пароль">
+                👁
+              </button>
+            </div>
+            <div class="strength-meter" id="password-strength">
+              <div class="strength-bar"><span></span></div>
+              <small id="strength-label">Надёжность: —</small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-password-confirm">Повторите пароль</label>
+            <div class="password-wrap">
+              <input
+                type="password"
+                id="reg-password-confirm"
+                name="passwordConfirm"
+                placeholder="Повторите пароль"
+                autocomplete="new-password"
+                required
+              />
+              <button type="button" class="toggle-password" data-target="reg-password-confirm" aria-label="Показать пароль">
+                👁
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <label class="checkbox-label">
+          <input type="checkbox" id="reg-codex" checked />
+          <span>Обязуюсь чтить Кодекс Ведьмака и не брать плату за спасение без торга</span>
+        </label>
+
+        <button type="submit" class="btn btn-primary btn-full">Пройти Испытание и войти</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Profile Settings Modal -->
+  <div class="modal-backdrop" id="profile-modal" hidden role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <div class="modal-dialog">
+      <button class="modal-close" id="close-profile-modal" aria-label="Закрыть окно">&times;</button>
+      <h2 id="profile-modal-title">Настройки ведьмака</h2>
+      <p class="auth-subtitle">Обновите титул, школу или пароль</p>
+
+      <form id="profile-form" class="auth-form" novalidate>
+        <div class="form-alert" id="profile-feedback" hidden></div>
+
+        <div class="form-group">
+          <label for="prof-displayname">Отображаемое имя</label>
+          <input type="text" id="prof-displayname" required />
+        </div>
+
+        <div class="form-group">
+          <label>Сменить Школу</label>
+          <div class="school-picker" id="prof-school-picker"></div>
+          <input type="hidden" id="prof-school" value="wolf" />
+        </div>
+
+        <div class="form-group">
+          <label for="prof-new-password">Новый пароль (оставьте пустым, чтобы не менять)</label>
+          <input type="password" id="prof-new-password" placeholder="Минимум 6 символов" />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Сохранить изменения</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
